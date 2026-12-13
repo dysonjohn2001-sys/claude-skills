@@ -1,0 +1,54 @@
+# Supabase CLI project config (local development). Run `supabase start` from familyledger/.
+project_id = "familyledger"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]   # the private schema is intentionally NOT exposed
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 16
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]   # demo household only; never run against production
+
+[auth]
+site_url = "familyledger://"
+additional_redirect_urls = ["familyledger://auth-callback", "exp://127.0.0.1:8081/--/auth-callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+secure_password_change = true
+
+[auth.external.apple]
+enabled = false   # enable after configuring Sign in with Apple (see SETUP.md)
+client_id = "env(APPLE_SERVICES_ID)"
+secret = "env(APPLE_CLIENT_SECRET)"
+
+[auth.external.google]
+enabled = false   # enable after creating a Google OAuth client (see SETUP.md)
+client_id = "env(GOOGLE_SIGNIN_CLIENT_ID)"
+secret = "env(GOOGLE_SIGNIN_CLIENT_SECRET)"
+
+[storage]
+file_size_limit = "20MiB"
+
+# The OAuth callback is a browser redirect from Google/Microsoft and the scheduled jobs authenticate with
+# CRON_SECRET, so platform JWT verification is off for those; they enforce their own checks.
+[functions.email-oauth]
+verify_jwt = false
+[functions.scheduled-jobs]
+verify_jwt = false
+[functions.email-sync]
+verify_jwt = false

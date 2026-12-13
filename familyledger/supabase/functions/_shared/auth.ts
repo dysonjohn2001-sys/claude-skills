@@ -31,7 +31,7 @@ export async function requireMember(db: SupabaseClient, householdId: string, rol
 }
 
 export async function rateLimit(key: string, max: number, windowSeconds: number) {
-  const { data, error } = await adminClient().schema('private').rpc('check_rate_limit', { p_key: key, p_max: max, p_window_seconds: windowSeconds });
+  const { data, error } = await adminClient().rpc('svc_check_rate_limit', { p_key: key, p_max: max, p_window_seconds: windowSeconds });
   if (error) throw error;
   if (!data) throw new HttpError(429, 'Too many requests, please slow down', 'rate_limited');
 }

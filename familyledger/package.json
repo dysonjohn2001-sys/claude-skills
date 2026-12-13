@@ -1,0 +1,20 @@
+{
+  "name": "familyledger",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "test": "npm run test -w @familyledger/core && npm run test:db",
+    "test:core": "npm run test -w @familyledger/core",
+    "test:db": "node supabase/tests/run-db-tests.mjs",
+    "typecheck": "npm run typecheck -w @familyledger/core && npm run typecheck -w @familyledger/mobile",
+    "lint": "npm run lint -w @familyledger/mobile",
+    "format": "prettier --write \"packages/**/*.ts\" \"apps/mobile/src/**/*.{ts,tsx}\" \"supabase/functions/**/*.ts\"",
+    "db:reset": "node supabase/tests/run-db-tests.mjs --reset-only",
+    "mobile": "npm run start -w @familyledger/mobile"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "prettier": "^3.6.0"
+  }
+}

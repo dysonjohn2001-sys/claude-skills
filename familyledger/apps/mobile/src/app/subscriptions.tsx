@@ -30,7 +30,7 @@ export default function Subscriptions() {
         <Text variant="caption" color="#C7D2FE">per year · ≈ {formatMoney(Math.round(yearly / 12))} a month</Text>
       </HeroCard>
       {increases.length ? <Banner tone="warning" icon="trending-up" title={`${increases.length} price increase${increases.length > 1 ? 's' : ''}`} message={increases.map((s) => `${s.merchantName}: ${formatMoney(s.previousAmount ?? 0)} → ${formatMoney(s.lastAmount)}`).join('\n')} /> : null}
-      {overlaps.map(([k, v]) => <Banner key={k} tone="info" icon="layers-outline" title={`${v.length} ${k} subscriptions`} message={`${v.join(', ')}. Worth checking whether you use them all.`} />)}
+      {overlaps.map(([k, v]) => <Banner key={k} tone="info" icon="layers-outline" title={`${v.length} services in ${k}`} message={`${v.join(', ')}. Worth checking whether you use them all.`} />)}
       {subs.length === 0 ? <EmptyState icon="play-circle-outline" title="No subscriptions found" message="Mark recurring payments as subscriptions from the Recurring screen." action="Open recurring" onAction={() => router.push('/recurring')} /> : null}
       <Card style={{ gap: 0 }}>
         {subs.map((s) => (

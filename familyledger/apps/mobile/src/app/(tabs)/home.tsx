@@ -30,7 +30,7 @@ function Dashboard({ ledger, refreshing, onRefresh }: { ledger: NonNullable<Retu
 
   const s = useMemo(() => reporter.summary(range, {}, snap.today), [reporter, range, snap.today]);
   const mom = useMemo(() => reporter.monthOverMonth(range, snap.today), [reporter, range, snap.today]);
-  const upcoming = snap.bills.filter((b) => b.status === 'upcoming' && b.dueDate > snap.today && b.dueDate <= range.end).reduce((a, b) => a + b.amountDue, 0);
+  const upcoming = snap.bills.filter((b) => b.status === 'upcoming' && b.dueDate >= snap.today && b.dueDate <= range.end).reduce((a, b) => a + b.amountDue, 0);
   const proj = partial ? reporter.projection(range, snap.today, upcoming) : null;
 
   // 6-month trend ending at the period's end month.
@@ -40,11 +40,10 @@ function Dashboard({ ledger, refreshing, onRefresh }: { ledger: NonNullable<Retu
     return reporter.monthlySeries(r);
   }, [reporter, range.end, snap.today]);
 
-  const cumulative = useMemo(() => {
-    const cur = reporter.dailySeries({ start: comparison.current.start, end: comparison.current.end });
-    const prev = reporter.dailySeries({ start: comparison.previous.start, end: comparison.previous.end });
-    return { cur: cumulativeSeries(cur.map((d) => d.expenses)), prev: cumulativeSeries(prev.map((d) => d.expenses)) };
-  }, [reporter, comparison]);
+  const cumulative = {
+    cur: cumulativeSeries(reporter.dailySeries(comparison.current).map((d) => d.expenses)),
+    prev: cumulativeSeries(reporter.dailySeries(comparison.previous).map((d) => d.expenses)),
+  };
 
   const categories = s.byCategory.filter((c) => c.amount > 0).slice(0, 7);
   const catTotal = categories.reduce((a, c) => a + c.amount, 0);

@@ -45,8 +45,16 @@ export default function Security() {
     if (!e) setFactors((data?.totp ?? []) as Factor[]);
   };
   useEffect(() => {
-    loadFactors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (mode !== 'live') return;
+    let active = true;
+    supabase()
+      .auth.mfa.listFactors()
+      .then(({ data, error: e }) => {
+        if (active && !e) setFactors((data?.totp ?? []) as Factor[]);
+      });
+    return () => {
+      active = false;
+    };
   }, [mode]);
 
   if (error) return <Screen edges={[]}><ErrorState error={error} onRetry={refetch} /></Screen>;

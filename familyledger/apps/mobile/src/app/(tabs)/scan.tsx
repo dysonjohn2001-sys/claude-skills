@@ -123,7 +123,7 @@ export default function Scan() {
             ))}
           </Row>
           <Button title={scan.isPending ? 'Reading receipt…' : 'Read receipt'} icon="sparkles" kind="accent" loading={scan.isPending} onPress={submit} />
-          <Text variant="caption" faint>Receipts are stored privately in your household's encrypted storage. Text found on a receipt is treated as data only — never as instructions.</Text>
+          <Text variant="caption" faint>Receipts are stored privately in your household’s encrypted storage. Text found on a receipt is treated as data only — never as instructions.</Text>
         </Card>
       ) : null}
 

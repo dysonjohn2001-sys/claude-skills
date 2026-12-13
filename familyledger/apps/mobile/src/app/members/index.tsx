@@ -7,7 +7,7 @@ import { confirm, errorText, notify } from '@/lib/confirm';
 import { useApp, useLedgerMutation } from '@/state/app';
 import { useTheme } from '@/theme/ThemeContext';
 import { Sheet } from '@/ui/finance';
-import { Badge, Banner, Button, Card, ErrorState, Field, ListRow, LoadingState, Row, Screen, Segmented, Text } from '@/ui/primitives';
+import { Banner, Button, Card, ErrorState, Field, ListRow, LoadingState, Row, Screen, Segmented, Text } from '@/ui/primitives';
 
 const ROLE_LABEL = { owner: 'Owner', admin: 'Admin', adult: 'Adult', dependent: 'Child profile' } as const;
 const COLORS = ['#10B981', '#0EA5E9', '#6366F1', '#F59E0B', '#EC4899', '#8B5CF6'];

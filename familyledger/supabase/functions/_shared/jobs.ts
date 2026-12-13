@@ -34,7 +34,7 @@ export async function runHousehold(admin: SupabaseClient, householdId: string) {
       previous_amount_cents: s.previousAmount,
       last_date: s.lastDate,
       next_expected_date: s.nextExpectedDate,
-      is_subscription: prev?.is_subscription ?? (SUBSCRIPTION_HINT.test(s.merchantName) && s.amountStable),
+      is_subscription: prev?.is_subscription ?? (SUBSCRIPTION_HINT.test(s.merchantName) && (s.amountStable || !!s.priceIncrease)),
       status: prev?.status ?? 'predicted',
       confidence: Math.round(s.confidence * 1000) / 1000,
     };
@@ -42,7 +42,7 @@ export async function runHousehold(admin: SupabaseClient, householdId: string) {
     stats.recurring++;
     if (s.priceIncrease && prev && Number(prev.last_amount_cents) !== s.lastAmount) {
       stats.priceIncreases++;
-      await notify(admin, adults, { householdId, type: 'price_increase', title: `${s.merchantName} went up`, body: `${formatMoney(s.priceIncrease.from)} → ${formatMoney(s.priceIncrease.to)} (+${s.priceIncrease.pct.toFixed(0)}%), about ${formatMoney((s.priceIncrease.to - s.priceIncrease.from) * (s.annualizedCost / Math.max(1, s.lastAmount)))} more a year.`, data: { route: '/recurring', recurring_id: up?.id } });
+      await notify(admin, adults, { householdId, type: 'price_increase', title: `${s.merchantName} went up`, body: `${formatMoney(s.priceIncrease.from)} → ${formatMoney(s.priceIncrease.to)} (+${(s.priceIncrease.pct * 100).toFixed(0)}%), about ${formatMoney((s.priceIncrease.to - s.priceIncrease.from) * (s.annualizedCost / Math.max(1, s.lastAmount)))} more a year.`, data: { route: '/recurring', recurring_id: up?.id } });
     }
     if (row.is_subscription && up) {
       await admin.from('subscriptions').upsert({ household_id: householdId, recurring_expense_id: up.id, service_name: s.merchantName, frequency: s.frequency, amount_cents: s.lastAmount, next_renewal_date: s.nextExpectedDate }, { onConflict: 'recurring_expense_id' });

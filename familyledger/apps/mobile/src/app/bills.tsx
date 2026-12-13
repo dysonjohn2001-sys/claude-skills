@@ -7,7 +7,7 @@ import type { BillRow } from '@/data/types';
 import { errorText, notify } from '@/lib/confirm';
 import { useLedgerMutation } from '@/state/app';
 import { useTheme } from '@/theme/ThemeContext';
-import { radius, space } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
 import { Badge, Button, Card, EmptyState, ErrorState, IconButton, LoadingState, Money, Row, Screen, SectionHeader, Text } from '@/ui/primitives';
 
 const STATUS: Record<BillRow['status'], { label: string; tone: 'success' | 'warning' | 'danger' | 'neutral'; icon: 'checkmark-circle' | 'time-outline' | 'alert-circle' | 'close-circle-outline' }> = {
@@ -38,7 +38,7 @@ export default function Bills() {
   const byDay = new Map<string, BillRow[]>();
   for (const b of monthBills) byDay.set(b.dueDate, [...(byDay.get(b.dueDate) ?? []), b]);
   const list = selected ? monthBills.filter((b) => b.dueDate === selected) : monthBills;
-  const due = monthBills.filter((b) => b.status === 'upcoming').reduce((a, b) => a + b.amountDue, 0);
+  const due = monthBills.filter((b) => b.status === 'upcoming' && b.dueDate >= today).reduce((a, b) => a + b.amountDue, 0);
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: len }, (_, i) => toISODate(y, m, i + 1))];
   while (cells.length % 7) cells.push(null);
 
@@ -59,7 +59,7 @@ export default function Bills() {
             {cells.slice(w * 7, w * 7 + 7).map((d, i) => {
               const items = d ? byDay.get(d) ?? [] : [];
               const isToday = d === today;
-              const sel = d === selected;
+              const sel = !!d && d === selected;
               return (
                 <Pressable
                   key={i}

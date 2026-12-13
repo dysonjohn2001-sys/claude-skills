@@ -85,6 +85,19 @@ export function displayAmount(t: Transaction): { cents: number; tone: 'in' | 'ou
   return { cents: t.amount, tone: 'neutral' };
 }
 
+/** Category icons are stored with Feather-style names (shared with the server seed); map them to Ionicons. */
+const CATEGORY_ICON: Record<string, IconName> = {
+  award: 'trophy-outline', 'book-open': 'book-outline', briefcase: 'briefcase-outline', coffee: 'cafe-outline', 'credit-card': 'card-outline',
+  film: 'film-outline', gift: 'gift-outline', heart: 'heart-outline', 'help-circle': 'help-circle-outline', home: 'home-outline', map: 'map-outline',
+  'more-horizontal': 'ellipsis-horizontal', package: 'cube-outline', percent: 'pricetag-outline', repeat: 'repeat-outline', 'rotate-ccw': 'arrow-undo-outline',
+  scissors: 'cut-outline', shield: 'shield-checkmark-outline', 'shopping-bag': 'bag-handle-outline', 'shopping-cart': 'cart-outline', shuffle: 'shuffle-outline',
+  smile: 'happy-outline', tag: 'pricetag-outline', 'trending-up': 'trending-up-outline', truck: 'car-outline', zap: 'flash-outline',
+};
+export function categoryIcon(name?: string | null): IconName {
+  if (!name) return 'pricetag-outline';
+  return CATEGORY_ICON[name] ?? (name in Ionicons.glyphMap ? (name as IconName) : 'pricetag-outline');
+}
+
 export function TxnRow({ txn, ledger }: { txn: Transaction; ledger: Ledger }) {
   const router = useRouter();
   const t = useTheme();
@@ -93,7 +106,7 @@ export function TxnRow({ txn, ledger }: { txn: Transaction; ledger: Ledger }) {
   const amt = displayAmount(txn);
   const split = txn.allocations.length > 1;
   const payer = ledger.member(txn.paidByMemberId)?.displayName;
-  const icon: IconName = KIND_ICON[txn.kind] ?? ((root?.icon as IconName) || 'pricetag');
+  const icon: IconName = KIND_ICON[txn.kind] ?? categoryIcon(root?.icon);
   const color = root?.color ?? t.accent;
   const sub = [txn.kind === 'purchase' ? (split ? `Split · ${txn.allocations.length} categories` : ledger.categoryName(first?.categoryId)) : KIND_LABEL[txn.kind], payer, txn.date.slice(5).replace('-', '/')].filter(Boolean).join(' · ');
   return (

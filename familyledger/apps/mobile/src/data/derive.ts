@@ -21,7 +21,7 @@ export function deriveRecurring(transactions: readonly Transaction[], today: str
       previousAmount: s.previousAmount,
       lastDate: s.lastDate,
       nextExpectedDate: s.nextExpectedDate,
-      isSubscription: st?.isSubscription ?? (SUBSCRIPTION_HINT.test(s.merchantName) && s.amountStable),
+      isSubscription: st?.isSubscription ?? (SUBSCRIPTION_HINT.test(s.merchantName) && (s.amountStable || !!s.priceIncrease)),
       status: st?.status ?? 'predicted',
       priceIncreasePct: s.priceIncrease?.pct ?? null,
       annualizedCost: s.annualizedCost,

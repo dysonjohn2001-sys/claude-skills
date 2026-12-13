@@ -46,8 +46,12 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (locked) unlock().catch(() => {});
-  }, [locked, unlock]);
+    if (!locked) return;
+    // Prompt once when the lock engages; the overlay's Unlock button retries.
+    LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock FamilyLedger', fallbackLabel: 'Use passcode' })
+      .then((r) => r.success && setLocked(false))
+      .catch(() => {});
+  }, [locked]);
 
   const setSettings = async (s: LockSettings) => {
     if (s.enabled && !settings.enabled) {

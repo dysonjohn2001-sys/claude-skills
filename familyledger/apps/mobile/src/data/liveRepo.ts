@@ -73,7 +73,7 @@ export class LiveRepo implements LedgerRepo {
         nextExpectedDate: r.next_expected_date,
         isSubscription: r.is_subscription,
         status: r.status,
-        priceIncreasePct: r.previous_amount_cents && Number(r.last_amount_cents) > Number(r.previous_amount_cents) ? ((Number(r.last_amount_cents) - Number(r.previous_amount_cents)) / Number(r.previous_amount_cents)) * 100 : null,
+        priceIncreasePct: r.previous_amount_cents && Number(r.last_amount_cents) > Number(r.previous_amount_cents) ? (Number(r.last_amount_cents) - Number(r.previous_amount_cents)) / Number(r.previous_amount_cents) : null, // fraction, e.g. 0.16 = +16%
         annualizedCost: Number(r.expected_amount_cents) * ({ weekly: 52, biweekly: 26, monthly: 12, quarterly: 4, semiannual: 2, annual: 1 } as Record<string, number>)[r.frequency]!,
       })),
       bills: (must(bills) as any[]).map((b): BillRow => ({ id: b.id, payee: b.payee, amountDue: Number(b.amount_due_cents), dueDate: b.due_date, status: b.status, recurringId: b.recurring_expense_id, paidTransactionId: b.paid_transaction_id })),

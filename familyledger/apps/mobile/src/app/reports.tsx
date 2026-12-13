@@ -1,6 +1,6 @@
 import { formatMoney, monthsIn, type Transaction } from '@familyledger/core';
 import { Stack } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { KIND_LABEL, useLedger, type Ledger } from '@/data/selectors';
 import { errorText, notify } from '@/lib/confirm';
@@ -51,7 +51,7 @@ export default function Reports() {
   const [busy, setBusy] = useState<string | null>(null);
   const settings = useLedgerMutation((repo, s: Record<string, boolean>) => repo.setNotificationSettings(s));
 
-  const data = useMemo(() => {
+  const data = (() => {
     if (!ledger) return null;
     const s = ledger.reporter.summary(period.range, {}, today);
     const cmp = ledger.reporter.monthOverMonth(period.range, today);
@@ -59,7 +59,7 @@ export default function Reports() {
     const months = monthsIn(period.range).length > 1 ? ledger.reporter.monthlySeries(period.range) : [];
     const txns = ledger.snap.transactions.filter((x) => x.date >= period.range.start && x.date <= period.range.end).sort((a, b) => a.date.localeCompare(b.date));
     return { s, cmp, ups, months, txns };
-  }, [ledger, period.range, period.comparison, today]);
+  })();
 
   if (error) return <Screen edges={[]}><ErrorState error={error} onRetry={refetch} /></Screen>;
   if (isLoading || !ledger || !data) return <Screen edges={[]}><LoadingState /></Screen>;

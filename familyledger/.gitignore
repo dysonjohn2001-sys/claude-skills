@@ -11,3 +11,6 @@ android/
 coverage/
 supabase/.temp/
 supabase/.branches/
+
+# The parent repo ignores tests/ folders; FamilyLedger ships its tests.
+!tests/

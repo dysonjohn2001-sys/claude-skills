@@ -113,7 +113,10 @@ export default function Transactions() {
           <View style={{ gap: space.md, paddingTop: space.lg, paddingBottom: space.sm }}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <Text variant="title">Transactions</Text>
-              {ledger.canWrite ? <Button small title="Add" icon="add" onPress={() => router.push('/transaction/new')} /> : null}
+              <Row style={{ alignItems: 'center', gap: space.xs }}>
+                <IconButton icon="sparkles-outline" label="Ask Ledger AI about your transactions" onPress={() => router.push('/assistant')} />
+                {ledger.canWrite ? <Button small title="Add" icon="add" onPress={() => router.push('/transaction/new')} /> : null}
+              </Row>
             </Row>
             {override ? null : <PeriodBar today={today} />}
             <Field label="Search" value={q} onChangeText={setQ} placeholder="Merchant, note, tag or amount" autoCapitalize="none" returnKeyType="search" />
@@ -138,9 +141,6 @@ export default function Transactions() {
           <EmptyState icon="receipt-outline" title="No transactions match" message="Try another period or clear a filter. Scan a receipt or connect email to import automatically." action={ledger.canWrite ? 'Add expense' : undefined} onAction={() => router.push('/transaction/new')} />
         }
       />
-      <View style={{ position: 'absolute', right: space.lg, bottom: 110 }}>
-        <IconButton icon="sparkles" label="Ask Ledger AI about these transactions" onPress={() => router.push('/assistant')} color={t.accent} size={26} />
-      </View>
       <CategoryPicker visible={pickCat} onClose={() => setPickCat(false)} categories={ledger.snap.categories} classification="any" selected={category} onPick={setCategory} />
     </SafeAreaView>
   );

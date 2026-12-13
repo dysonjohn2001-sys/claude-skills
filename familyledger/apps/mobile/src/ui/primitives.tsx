@@ -372,5 +372,5 @@ export function Stat({ label, cents, sub, tone, estimate }: { label: string; cen
 export function Grid({ children, min = 300 }: { children: ReactNode; min?: number }) {
   const { width, contentWidth } = useLayout();
   const cols = Math.max(1, Math.floor(Math.min(width, contentWidth) / min));
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>{Array.isArray(children) ? children.map((c, i) => <View key={i} style={{ flexBasis: cols > 1 ? `${100 / cols - 2}%` : '100%', flexGrow: 1 }}>{c}</View>) : children}</View>;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>{Array.isArray(children) ? children.map((c, i) => <View key={i} style={{ flexBasis: cols > 1 ? `${100 / cols - 6}%` : '100%', flexGrow: 1 }}>{c}</View>) : children}</View>;
 }

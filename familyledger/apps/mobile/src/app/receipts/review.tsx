@@ -1,7 +1,7 @@
 import { allocateReceipt, formatMoney, parseMoney } from '@familyledger/core';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useLedger, type Ledger } from '@/data/selectors';
 import type { ReceiptDraft, TransactionInput } from '@/data/types';
@@ -56,12 +56,12 @@ function Review({ ledger, draft }: { ledger: Ledger; draft: ReceiptDraft }) {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [acceptDiff, setAcceptDiff] = useState(false);
+  // Acceptance is tied to the exact difference shown, so any edit that changes it un-accepts.
+  const [acceptedDiff, setAcceptedDiff] = useState<number | null>(null);
   const autoLink = draft.matches.find((m) => m.decision === 'auto_link');
   const [linkTo, setLinkTo] = useState<string | null>(autoLink?.transactionId ?? null);
   const save = useLedgerMutation((repo, input: TransactionInput) => repo.saveTransaction(input));
   const discard = useLedgerMutation((repo, rid: string) => repo.discardReceipt(rid));
-  useEffect(() => setAcceptDiff(false), [total, tax, discount, other, items]);
 
   const nums = { total: cents(total), tax: cents(tax), discount: cents(discount), other: cents(other) };
   const invalid = Object.values(nums).some((v) => Number.isNaN(v));
@@ -69,6 +69,8 @@ function Review({ ledger, draft }: { ledger: Ledger; draft: ReceiptDraft }) {
   const computed = itemsNet - (nums.discount ?? 0) + (nums.tax ?? 0) + (nums.other ?? 0);
   const difference = (nums.total ?? 0) - computed;
   const reconciles = !invalid && nums.total !== null && difference === 0;
+  const acceptDiff = !invalid && acceptedDiff === difference;
+  const setAcceptDiff = (v: boolean) => setAcceptedDiff(v ? difference : null);
 
   const byCategory = useMemo(() => {
     if (invalid || !nums.total || nums.total <= 0) return [];

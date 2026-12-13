@@ -7,7 +7,10 @@ import { useTheme } from '@/theme/ThemeContext';
 import { Ionicons, type IconName } from '@/ui/primitives';
 
 function icon(name: IconName, active: IconName) {
-  return ({ color, focused }: { color: unknown; focused: boolean }) => <Ionicons name={focused ? active : name} size={24} color={color as string} />;
+  function TabIcon({ color, focused }: { color: unknown; focused: boolean }) {
+    return <Ionicons name={focused ? active : name} size={24} color={color as string} />;
+  }
+  return TabIcon;
 }
 
 export default function TabLayout() {

@@ -66,7 +66,7 @@ export async function syncConnection(admin: SupabaseClient, conn: ConnectionRow,
     await admin.from('email_connections').update({ last_error: message, status: reauth ? 'needs_reauth' : conn.status }).eq('id', conn.id);
     await finish({ status: 'failed', error: message });
     if (reauth) {
-      await admin.from('notifications').insert({ household_id: conn.household_id, user_id: conn.user_id, type: 'email_reauth', title: 'Mailbox disconnected', body: 'Your email connection needs to be re-authorized to keep importing receipts.', data: { route: '/email-connections' } });
+      await admin.from('notifications').insert({ household_id: conn.household_id, user_id: conn.user_id, type: 'email_reauth', title: 'Mailbox disconnected', body: 'Your email connection needs to be re-authorized to keep importing receipts.', data: { route: '/email' } });
     }
     console.error(JSON.stringify({ level: 'warn', msg: 'sync failed', connection: conn.id, reauth }));
     return { connection_id: conn.id, error: message };

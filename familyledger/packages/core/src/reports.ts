@@ -23,6 +23,9 @@ export interface PrivateContribution {
   memberId: string;
   month: string; // YYYY-MM
   amount: Cents;
+  /** Dates the amount actually covers (defaults to the whole month). Server totals are already clipped. */
+  coveredStart?: ISODate;
+  coveredEnd?: ISODate;
 }
 
 export interface ReportFilters {
@@ -150,7 +153,8 @@ export class Reporter {
 
   /** Private totals are monthly; partial months are prorated by overlapping days. */
   private privatePortion(p: PrivateContribution, range: DateRange): Cents {
-    const mr = monthRange(p.month);
+    const whole = monthRange(p.month);
+    const mr = { start: p.coveredStart ?? whole.start, end: p.coveredEnd ?? whole.end };
     const s = mr.start > range.start ? mr.start : range.start;
     const e = mr.end < range.end ? mr.end : range.end;
     if (s > e) return 0;

@@ -294,6 +294,7 @@ create table public.email_connections (
   last_synced_at timestamptz,
   last_error text,
   retention text not null default 'keep_extracted' check (retention in ('keep_extracted','delete_on_disconnect')),
+  default_visibility public.visibility not null default 'private', -- imported expenses stay private until shared
   is_simulated boolean not null default false,
   created_at timestamptz not null default now(),
   unique (user_id, provider, email_address)

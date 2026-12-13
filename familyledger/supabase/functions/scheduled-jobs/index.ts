@@ -9,7 +9,7 @@
  */
 import { adminClient } from '../_shared/auth.ts';
 import { isCron } from '../_shared/cron.ts';
-import { handler, HttpError, json } from '../_shared/http.ts';
+import { handler, HttpError, json, redactLog } from '../_shared/http.ts';
 import { runHousehold } from '../_shared/jobs.ts';
 
 Deno.serve(
@@ -27,7 +27,7 @@ Deno.serve(
       try {
         results[h.id] = await runHousehold(admin, h.id);
       } catch (e) {
-        console.error(JSON.stringify({ level: 'error', msg: 'household job failed', household: h.id, error: String((e as Error).message).slice(0, 200) }));
+        console.error(JSON.stringify({ level: 'error', msg: 'household job failed', household: h.id, error: redactLog(String((e as Error).message)).slice(0, 200) }));
         results[h.id] = { error: 'failed' };
       }
     }

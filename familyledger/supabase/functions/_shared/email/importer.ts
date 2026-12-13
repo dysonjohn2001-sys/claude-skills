@@ -12,6 +12,7 @@ import {
   type SourceRecord,
 } from '../core/index.ts';
 import type { AiMeta } from '../ai.ts';
+import { redactLog } from '../http.ts';
 import { bytesToB64, type MailMessage, type MailProvider } from './types.ts';
 
 export interface ImportContext {
@@ -276,7 +277,7 @@ export async function syncMailbox(provider: MailProvider, cursor: string | null,
         outcomes[o] = (outcomes[o] ?? 0) + 1;
       } catch (e) {
         errors++;
-        console.error(JSON.stringify({ level: 'warn', msg: 'message import failed', provider: provider.name, error: String((e as Error).message).slice(0, 200) }));
+        console.error(JSON.stringify({ level: 'warn', msg: 'message import failed', provider: provider.name, error: redactLog(String((e as Error).message)).slice(0, 200) }));
       }
     }
     pageToken = page.nextPageToken;

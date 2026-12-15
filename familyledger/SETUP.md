@@ -12,6 +12,10 @@ Covers local development, connecting a Supabase project, the three external inte
 
 ## 2. Run locally (demo mode)
 
+Quickest look, in a browser: `npm install`, then `npm run web` (opens http://localhost:8081).
+
+`npm run build:web` makes a static copy in `apps/mobile/dist` that runs from any folder or static host (it uses whatever `apps/mobile/.env` points at; with no `.env` it is demo-only). Add `--inline-fonts` to the `portable-web.mjs` step for hosts that block font files.
+
 ```bash
 cd familyledger
 npm install
@@ -39,44 +43,60 @@ The database tests use a stub of Supabase's `auth`/`storage` schemas (`supabase/
 
 ## 4. Create the Supabase project
 
-1. Create a project at supabase.com. Pick a US region; the app's timezone is America/New_York.
-2. Link and push the schema:
+Tested end to end on 2026-12-15 against a local copy of the Supabase stack (Postgres 17, Auth, Storage, Edge Runtime): all migrations apply, and sign-up → email confirmation → household → transaction → receipt scan → email import → Ledger AI → scheduled jobs → export all worked. Run every command below from the `familyledger/` folder. `npx supabase` downloads the CLI on first use, so there's nothing to install.
+
+**Part A — database and sign-in (about 15 minutes).** This is enough to use the app with real data.
+
+1. **Create the project.** At supabase.com → New project. Pick a US East region. Save the **database password** in your password manager; step 3 asks for it.
+2. **Log the CLI in and link the project.** The project ref is the random word in your project URL (`https://<project-ref>.supabase.co`).
    ```bash
-   cd familyledger
-   supabase link --project-ref <project-ref>
-   supabase db push                     # applies supabase/migrations in order
-   psql "$(supabase db url)" -f supabase/seed.sql   # category templates only
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
    ```
-3. Copy **Project URL** and the **anon** key (Settings → API) into `apps/mobile/.env`:
+3. **Create the tables, security rules and functions.**
+   ```bash
+   npx supabase db push
+   ```
+   It lists the 7 migrations and asks to apply them. Answer `Y`. Do **not** run `supabase/seed.sql` here: it's a local-only demo seed with fictional logins.
+4. **Auth settings** (dashboard → Authentication):
+   - *URL Configuration* → Site URL: `http://localhost:8081` while you test on the web; change it to `familyledger://` once you use the phone app.
+   - *URL Configuration* → Redirect URLs, add all of: `http://localhost:8081/auth-callback`, `http://localhost:8081/reset-password`, `familyledger://auth-callback`, `familyledger://reset-password`, `exp://**`.
+   - *Sign In / Providers* → Email: leave **Confirm email** on. Minimum password length 10.
+   - *Multi-Factor* → enable **TOTP**.
+5. **Connect the app.** Dashboard → Project Settings → API Keys. Copy the **Publishable key** (`sb_publishable_…`; older projects call it the *anon* key). Create `apps/mobile/.env`:
    ```
    EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
    ```
-   **Never** put the service-role key in the app. It belongs only to Edge Functions, where Supabase injects it automatically.
-4. Configure Auth (Authentication → URL Configuration):
-   - Site URL: `familyledger://`
-   - Redirect URLs: `familyledger://auth-callback`, `familyledger://reset-password`, plus `exp://**` for Expo Go/dev clients during development.
-   - Enable **MFA → TOTP** (Authentication → Multi-Factor).
-5. Storage: the migrations create the private `receipts` bucket and its policies. Confirm it exists and is **not** public.
-6. Generate the server secrets and set them:
+   The publishable key is meant to be public; Row Level Security protects the data. **Never** put the *secret* / *service_role* key in this file.
+6. **Try it on the web.** `npm run web` opens http://localhost:8081. Tap **Sign in or create account → Create account**, confirm the email Supabase sends, then create your household. Default categories (including Jaden, Kamya and Baseball) are created for you.
+
+Receipt scanning, email import, Ledger AI and the daily jobs need Part B. Until then those screens say the feature "isn't set up on the server yet".
+
+**Part B — server functions (about 10 minutes).**
+
+7. **Server secrets.** These live only on Supabase:
    ```bash
-   supabase secrets set \
+   npx supabase secrets set \
      TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32) \
      CRON_SECRET=$(openssl rand -hex 32) \
      OAUTH_REDIRECT_URL=https://<project-ref>.supabase.co/functions/v1/email-oauth/callback \
      APP_REDIRECT_URL=familyledger://email-connected
+   npx supabase secrets list       # shows names only; copy CRON_SECRET's value from your terminal history for step 9
    ```
-   Keep a copy of `CRON_SECRET`; step 8 needs it.
-7. Deploy the functions:
+   Back up `TOKEN_ENCRYPTION_KEY` in your password manager too. If it's lost, every mailbox has to reconnect.
+8. **Deploy the functions.**
    ```bash
-   node supabase/scripts/sync-core.mjs  # copies packages/core into functions/_shared/core
-   supabase functions deploy receipt-scan ledger-ai account
-   supabase functions deploy email-oauth email-sync scheduled-jobs --no-verify-jwt
+   node supabase/scripts/sync-core.mjs
+   npx supabase functions deploy receipt-scan ledger-ai account
+   npx supabase functions deploy email-oauth email-sync scheduled-jobs --no-verify-jwt
    ```
-   The three `--no-verify-jwt` functions authenticate callers themselves: the OAuth callback uses a signed state, and the cron jobs check `x-cron-secret`.
-8. Schedule background jobs: enable the `pg_cron` and `pg_net` extensions, create the two Vault secrets described at the top of `supabase/cron.sql`, then run that file in the SQL editor.
+   The three `--no-verify-jwt` functions check callers themselves: the OAuth callback uses a single-use hashed state, and the cron jobs need `x-cron-secret`. Without `ANTHROPIC_API_KEY` or Gmail/Outlook keys they run in clearly labeled **simulated** mode; sections 5 and 6 turn them on for real.
+9. **Background jobs.** Dashboard → Database → Extensions: enable `pg_cron` and `pg_net`. Then in the SQL Editor, create the two Vault secrets shown at the top of `supabase/cron.sql` (your project URL, and the same `CRON_SECRET` as step 7), and run the rest of that file. Email sync then runs every 30 minutes and bills/budget alerts daily.
 
-Restart the app. **Sign in / Create account** now works against your project.
+Check: Dashboard → Storage shows a private `receipts` bucket, and Edge Functions lists six functions.
+
+**For the web:** while Site URL is `http://localhost:8081`, confirmation and password-reset emails open the web app. When you move to the phone app, set Site URL to `familyledger://`.
 
 ### Apple and Google sign-in
 

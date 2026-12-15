@@ -44,12 +44,18 @@ export function supabase(): SupabaseClient {
 export async function callFunction<T>(name: string, body: unknown): Promise<T> {
   const { data, error } = await supabase().functions.invoke(name, { body: body as Record<string, unknown> });
   if (error) {
-    let message = error.message;
+    const ctx = (error as { context?: Response }).context;
+    let message: string | undefined;
     try {
-      const ctx = (error as { context?: Response }).context;
-      if (ctx) message = ((await ctx.json()) as { error?: string }).error ?? message;
+      if (ctx) message = ((await ctx.clone().json()) as { error?: string }).error;
     } catch {
-      /* keep generic message */
+      /* not a JSON error from our function */
+    }
+    if (!message) {
+      const status = ctx?.status ?? 0;
+      if (status === 404) message = `This feature isn't set up on the server yet (the "${name}" function isn't deployed). See SETUP.md.`;
+      else if (status >= 500 || status === 0) message = 'The FamilyLedger server didn’t respond. Check your connection and try again in a minute.';
+      else message = error.message;
     }
     throw new Error(message);
   }

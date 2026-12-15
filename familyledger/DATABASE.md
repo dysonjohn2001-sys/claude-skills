@@ -16,7 +16,7 @@ Applied in filename order by `supabase db push`. The test runner applies them th
 | `…0006_service_rpc.sql` | `svc_*` functions callable **only** by the service role (Edge Functions) |
 | `…0007_update_rpc.sql` | `update_transaction`, incl. attaching a receipt to an existing transaction |
 
-`seed.sql` contains only category templates. There is no personal or demo data in the database; demo mode is entirely on-device.
+`seed.sql` is a **local development seed only**: the fictional Dyson Household with two demo logins (password in the file header), loaded automatically by `supabase start` / `supabase db reset`. **Never run it against a real project.** Real households get their default categories from `seed_default_categories()` (migration 0004) when they are created. The app's demo mode doesn't use this seed; it is entirely on-device.
 
 ## ERD (core tables)
 

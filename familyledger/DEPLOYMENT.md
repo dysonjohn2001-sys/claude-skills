@@ -59,7 +59,7 @@ The profiles define `preview` and `production` channels. After `npx expo install
 
 ## 6. Backend release checklist
 
-- [ ] `supabase db push` against production, then `seed.sql` (categories only)
+- [ ] `supabase db push` against production. **Do not** run `seed.sql` there: it is the local-only demo seed (fictional users with a published password)
 - [ ] `node supabase/scripts/sync-core.mjs` then deploy all six functions (three with `--no-verify-jwt`)
 - [ ] All function secrets set (`supabase secrets list`): `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `OAUTH_REDIRECT_URL`, `APP_REDIRECT_URL`, and as enabled `ANTHROPIC_API_KEY`, `GOOGLE_*`, `MICROSOFT_*`
 - [ ] `cron.sql` scheduled and Vault secrets created

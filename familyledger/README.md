@@ -13,7 +13,7 @@ familyledger/
 │                         dedupe, refunds, allocations, recurring detection, categorization, AI tools
 ├── supabase/
 │   ├── migrations/       Postgres schema, RLS, reporting views, RPCs (7 files, applied in order)
-│   ├── seed.sql          Category templates only — no personal data
+│   ├── seed.sql          LOCAL-ONLY demo seed (fictional users) — never run on a real project
 │   ├── functions/        Edge Functions: receipt-scan, email-oauth, email-sync, ledger-ai,
 │   │                     scheduled-jobs, account (Deno)
 │   ├── cron.sql          pg_cron schedule (run once after deploying functions)

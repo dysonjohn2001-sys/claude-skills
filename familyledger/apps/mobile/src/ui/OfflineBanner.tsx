@@ -1,10 +1,13 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/state/app';
 import { useTheme } from '@/theme/ThemeContext';
 import { Ionicons, Text } from './primitives';
+
+// On web the browser's online/offline flag is enough; skip NetInfo's reachability probe (it requests the page origin).
+if (Platform.OS === 'web') NetInfo.configure({ reachabilityShouldRun: () => false });
 
 /** Live mode needs the network for fresh data; cached data stays readable and the banner says so. Demo mode works offline. */
 export function OfflineBanner() {

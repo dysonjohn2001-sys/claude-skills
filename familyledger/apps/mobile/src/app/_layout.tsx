@@ -8,6 +8,7 @@ import { AppProvider, useApp } from '@/state/app';
 import { AppLockProvider } from '@/state/lock';
 import { PeriodProvider } from '@/state/period';
 import { AppThemeProvider, useTheme } from '@/theme/ThemeContext';
+import { DialogHost } from '@/ui/DialogHost';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -45,6 +46,7 @@ function Shell() {
             ))}
           </Stack.Protected>
         </Stack>
+        <DialogHost />
       </AppLockProvider>
     </ThemeProvider>
   );

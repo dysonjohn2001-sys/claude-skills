@@ -2,7 +2,7 @@
 
 Persistent checklist. `[x]` = built **and** verified by tests or a run. `[~]` = built, but needs credentials or a device to verify. `[ ]` = not started.
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-15_
 
 ## Phase 1 — Foundation
 - [x] npm workspaces monorepo (mobile, core, supabase)
@@ -17,7 +17,8 @@ _Last updated: 2026-12-13_
 - [x] Roles (Owner/Admin/Adult/Child), invitations, dependents, leave/remove/transfer ownership
 - [x] Audit log; atomic write RPCs; service-only `svc_*` functions
 - [x] Category templates incl. Children → Jaden/Kamya and Baseball
-- [~] Production Supabase project (needs your account)
+- [x] Full stack verified on a local Supabase (Postgres 17, Auth, Storage, Edge Runtime): migrations, sign-up + email confirm, household, transactions, receipt upload/scan, email import, Ledger AI, cron jobs, export
+- [~] Your hosted Supabase project (needs your account; SETUP.md §4)
 
 ## Phase 3 — Manual ledger & dashboard
 - [x] Add/edit/delete transactions, splits by category/member/project, refunds (partial/full)
@@ -63,6 +64,7 @@ _Last updated: 2026-12-13_
 - [x] Data export, account deletion
 - [x] Demo household (12 months, fictional, on-device only)
 - [x] Web export + Playwright pass over all screens (light/dark) + add-expense flow
+- [x] Portable web build (`npm run build:web`) and a hosted demo page; in-app dialogs on web
 - [x] Docs: README, SETUP, ARCHITECTURE, DATABASE, SECURITY, DEPLOYMENT, ROADMAP, CHANGELOG, .env.example
 - [~] Push notifications (needs EAS project ID + device)
 - [ ] Native dev build on your iPhone/iPad (needs your Apple account)

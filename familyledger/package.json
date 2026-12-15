@@ -2,7 +2,10 @@
   "name": "familyledger",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "test": "npm run test -w @familyledger/core && npm run test:db",
     "test:core": "npm run test -w @familyledger/core",
@@ -11,7 +14,9 @@
     "lint": "npm run lint -w @familyledger/mobile",
     "format": "prettier --write \"packages/**/*.ts\" \"apps/mobile/src/**/*.{ts,tsx}\" \"supabase/functions/**/*.ts\"",
     "db:reset": "node supabase/tests/run-db-tests.mjs --reset-only",
-    "mobile": "npm run start -w @familyledger/mobile"
+    "mobile": "npm run start -w @familyledger/mobile",
+    "web": "npm run web -w @familyledger/mobile",
+    "build:web": "npm run build:web -w @familyledger/mobile"
   },
   "devDependencies": {
     "pg": "^8.23.1",

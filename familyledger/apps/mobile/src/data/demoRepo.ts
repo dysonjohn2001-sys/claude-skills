@@ -3,7 +3,7 @@
  * It never talks to Supabase, never touches real accounts, and is stored under its own local key — demo data
  * cannot mix with real financial data. Edits persist locally until "Reset demo data".
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage as AsyncStorage } from '@/lib/storage';
 import {
   allocateReceipt,
   categorize,

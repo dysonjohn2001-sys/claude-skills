@@ -50,4 +50,6 @@ In this sandbox, Expo can't reach api.expo.dev. Use `EXPO_OFFLINE=1 npx expo ins
 
 ## Session log
 
+- **2026-12-15:** Verified on a real local Supabase (docker + CLI; the function container needed a host npm relay because this sandbox has no container egress). Fixed config.toml (PG 17), seed.sql docs (local-only!), web dialogs/storage, function error messages. Added portable web build + hosted demo page. SETUP §4 rewritten and tested.
+
 - **2026-12-13:** Built all phases: core engine, schema/RLS/RPCs, Edge Functions (AI, email, jobs, account), every mobile screen, docs. Verified: tsc, eslint, 74 core + 7 mobile + 31 DB tests, function integration (3 suites), web export, and a Playwright pass over all 21 screens in light/dark plus an add-expense flow. Not yet done: real credentials (Supabase project, Anthropic, Google, Microsoft), native device builds, store setup. See TASKS.md.

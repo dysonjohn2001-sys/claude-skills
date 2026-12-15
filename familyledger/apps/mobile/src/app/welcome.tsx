@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { notify } from '@/lib/confirm';
 import { liveConfigured } from '@/lib/env';
 import { useApp } from '@/state/app';
 import { useTheme } from '@/theme/ThemeContext';
@@ -56,7 +57,7 @@ export default function Welcome() {
               await enterLive();
               router.replace('/');
             } catch (e) {
-              Alert.alert('Not available', (e as Error).message);
+              notify('Not available', (e as Error).message);
             } finally {
               setBusy(null);
             }

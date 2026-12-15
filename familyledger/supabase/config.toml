@@ -8,15 +8,15 @@ max_rows = 1000
 
 [db]
 port = 54322
-major_version = 16
+major_version = 17
 
 [db.seed]
 enabled = true
-sql_paths = ["./seed.sql"]   # demo household only; never run against production
+sql_paths = ["./seed.sql"]   # local demo household only (fictional logins); never run against a real project
 
 [auth]
 site_url = "familyledger://"
-additional_redirect_urls = ["familyledger://auth-callback", "exp://127.0.0.1:8081/--/auth-callback"]
+additional_redirect_urls = ["familyledger://auth-callback", "familyledger://reset-password", "exp://127.0.0.1:8081/--/auth-callback", "http://localhost:8081/auth-callback", "http://localhost:8081/reset-password"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 minimum_password_length = 10
@@ -27,7 +27,7 @@ enroll_enabled = true
 verify_enabled = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 secure_password_change = true
 

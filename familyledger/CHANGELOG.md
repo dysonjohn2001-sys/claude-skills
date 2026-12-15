@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1 — 2026-12-15
+
+### Verified
+- Ran the whole backend on a local Supabase stack: all 7 migrations, sign-up with email confirmation using the new publishable key, household creation, transactions, receipt upload to private Storage + scan, simulated Gmail import, Ledger AI, scheduled jobs (and 401 without the cron secret), data export.
+
+### Fixed
+- `supabase/config.toml`: Postgres 17 (current CLI rejects 16), current auth keys, web redirect URLs.
+- Docs said `seed.sql` was "categories only" and told you to run it in production. It's a local-only demo seed with fictional logins: docs now say never to run it on a real project.
+- Web: browser `confirm`/`alert` replaced by an in-app dialog; storage falls back to memory when the browser refuses it; no stray network probe.
+- Friendlier errors when a server function isn't deployed or doesn't respond.
+
+### Added
+- `npm run web`, `npm run build:web` and `scripts/portable-web.mjs` (runs from any folder; optional inlined fonts). Web build is now one bundle.
+- SETUP.md §4 rewritten as a tested two-part walkthrough (database + sign-in, then functions).
+
 ## 0.1.0 — 2026-12-13
 
 First complete build. Not yet deployed or connected to real accounts.
